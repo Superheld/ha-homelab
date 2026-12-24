@@ -79,3 +79,49 @@ jobs:
           melder/build-deb
           gh release create "v$version" "dist/homelab-melder_${version}_all.deb" \
             --target "$GITHUB_SHA" --title "v$version" --generate-notes
+
+  # The apt source on GitHub Pages. It holds only released packages, so it is
+  # safe to renew even when the jobs above were skipped. Start it by hand
+  # (Actions, CI, Run workflow) after setting up the key.
+  apt:
+    needs: release
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    concurrency: pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: key
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          if [ -n "$APT_SIGNING_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No secret APT_SIGNING_KEY, so the apt source is not published."
+          fi
+      - if: steps.key.outputs.present
+        uses: actions/checkout@v5
+      - if: steps.key.outputs.present
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir site
+          for tag in $(gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json tagName --jq '.[].tagName'); do
+            gh release download "$tag" --pattern '*.deb' --dir site
+          done
+          command -v apt-ftparchive || { sudo apt-get update -q; sudo apt-get install -yq apt-utils; }
+          melder/build-apt site "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}"
+      - if: steps.key.outputs.present
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - if: steps.key.outputs.present
+        id: deploy
+        uses: actions/deploy-pages@v4

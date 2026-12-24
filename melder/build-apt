@@ -1,0 +1,28 @@
+#!/bin/sh
+# Turns a folder of .deb files into a signed apt source.
+#   APT_SIGNING_KEY=<armored private key> melder/build-apt <folder> <public url>
+# Needs apt-ftparchive (apt-utils) and gpg.
+set -eu
+folder=$1
+url=${2%/}
+GNUPGHOME=$(mktemp -d)
+export GNUPGHOME
+trap 'gpgconf --kill gpg-agent || true; rm -rf "$GNUPGHOME"' EXIT
+printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --quiet --import
+
+cd "$folder"
+rm -f Packages Release InRelease homelab.asc homelab.sources
+apt-ftparchive packages . > Packages
+apt-ftparchive \
+    -o APT::FTPArchive::Release::Origin="ha-homelab" \
+    -o APT::FTPArchive::Release::Label="ha-homelab" \
+    -o APT::FTPArchive::Release::Suite="stable" \
+    release . > "$GNUPGHOME/Release"
+gpg --batch --yes --digest-algo SHA512 --clearsign -o InRelease "$GNUPGHOME/Release"
+gpg --batch --armor --export > homelab.asc
+cat > homelab.sources <<END
+Types: deb
+URIs: $url/
+Suites: ./
+Signed-By: /etc/apt/keyrings/homelab.asc
+END
