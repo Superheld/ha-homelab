@@ -15,14 +15,26 @@ Rechner und Dienste im Heimnetz als Geräte in Home Assistant. Zwei Teile:
 ## 1. Melder installieren
 
 Für Debian 12+, Raspberry Pi OS (ab Bookworm) und Ubuntu 24.04+, jede
-Architektur. Das Paket hängt am
-[Release](https://github.com/Superheld/ha-homelab/releases), oder selbst bauen mit `melder/build-deb`.
+Architektur. Die Paketquelle einmal eintragen, Updates kommen dann mit
+`apt upgrade`:
 
 ```bash
-sudo apt install ./homelab-melder_0.1.0_all.deb
+sudo curl -fsSLo /etc/apt/keyrings/homelab.asc https://superheld.github.io/ha-homelab/homelab.asc
 ```
 
-Dienste eintragen, Beispiele stehen in der Datei:
+```bash
+sudo curl -fsSLo /etc/apt/sources.list.d/homelab.sources https://superheld.github.io/ha-homelab/homelab.sources
+```
+
+```bash
+sudo apt update && sudo apt install homelab-melder
+```
+
+Oder das einzelne Paket vom
+[Release](https://github.com/Superheld/ha-homelab/releases) nehmen.
+
+Das reicht, um den Rechner selbst zu überwachen. Sollen auch Programme darauf
+überwacht werden, als Dienste eintragen; Beispiele stehen in der Datei:
 
 ```bash
 sudo nano /etc/homelab-melder/config.toml

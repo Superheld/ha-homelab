@@ -16,15 +16,26 @@ parts:
 ## 1. Install the Melder
 
 For Debian 12+, Raspberry Pi OS (Bookworm or later) and Ubuntu 24.04+, any
-architecture. Take the package from the
-[latest release](https://github.com/Superheld/ha-homelab/releases), or build it
-with `melder/build-deb`.
+architecture. Add the package source once, updates then come with
+`apt upgrade`:
 
 ```bash
-sudo apt install ./homelab-melder_0.1.0_all.deb
+sudo curl -fsSLo /etc/apt/keyrings/homelab.asc https://superheld.github.io/ha-homelab/homelab.asc
 ```
 
-Add your services; the file has examples:
+```bash
+sudo curl -fsSLo /etc/apt/sources.list.d/homelab.sources https://superheld.github.io/ha-homelab/homelab.sources
+```
+
+```bash
+sudo apt update && sudo apt install homelab-melder
+```
+
+Or take the single package from the
+[latest release](https://github.com/Superheld/ha-homelab/releases).
+
+That is enough to watch the machine itself. To also watch programs on it, add
+them as services; the file has examples:
 
 ```bash
 sudo nano /etc/homelab-melder/config.toml
