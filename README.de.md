@@ -4,7 +4,7 @@
 
 Rechner und Dienste im Heimnetz als Geräte in Home Assistant. Zwei Teile:
 
-- **Melder** (`melder/`): ein kleiner Dienst auf jedem Linux-Rechner. Er liest
+- **Melder**: ein kleiner Dienst auf jedem Linux-Rechner. Er liest
   CPU, RAM, Temperatur, Speicherplatz, letzten Start und NVIDIA-GPUs, prüft
   ausgewählte Dienste und gibt alles als JSON aus. Er liest nur, läuft ohne
   root und braucht kein Docker.
@@ -71,6 +71,9 @@ Ohne HACS: den Ordner `custom_components/homelab` nach
 Dann **Einstellungen → Geräte & Dienste → Integration hinzufügen → Homelab**:
 Adresse, Port 9743 und Token eingeben, je Rechner einmal.
 
+Für den Rechner, auf dem Home Assistant selbst läuft, *Dieser Rechner* wählen.
+Er braucht keinen Melder.
+
 ## 3. Dashboard
 
 **Einstellungen → Dashboards → Dashboard hinzufügen → Neues Dashboard von
@@ -120,7 +123,7 @@ ruff check . && mypy && pytest -q && node --test
 ```
 
 Version an zwei Stellen gleich ändern: `manifest.json` und
-`melder/homelab_melder.py`. Liegt das auf `main` und sind alle Prüfungen
+`melder.py` in `custom_components/homelab/`. Liegt das auf `main` und sind alle Prüfungen
 grün, veröffentlicht die CI das Release mit dem Paket von selbst.
 
 ## Lizenz

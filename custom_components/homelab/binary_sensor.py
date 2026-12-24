@@ -18,12 +18,12 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: HomelabConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(
-        [
-            ReachableSensor(coordinator),
-            *(ServiceSensor(coordinator, service) for service in coordinator.services),
-        ]
-    )
+    entities: list[BinarySensorEntity] = [
+        ServiceSensor(coordinator, service) for service in coordinator.services
+    ]
+    if not coordinator.is_local:  # Home Assistant always reaches itself
+        entities.append(ReachableSensor(coordinator))
+    async_add_entities(entities)
 
 
 class ReachableSensor(MachineEntity, BinarySensorEntity):

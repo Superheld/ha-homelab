@@ -7,7 +7,8 @@ target-version = "py311"
 line-length = 110
 
 [tool.ruff.per-file-target-version]
-"custom_components/**" = "py313"
+# melder.py also runs on its own, on Python 3.11.
+"custom_components/homelab/coordinator.py" = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -17,4 +18,4 @@ strict = true
 implicit_reexport = true
 follow_imports = "silent"
 ignore_missing_imports = true
-files = ["custom_components/homelab", "melder/homelab_melder.py"]
+files = ["custom_components/homelab"]

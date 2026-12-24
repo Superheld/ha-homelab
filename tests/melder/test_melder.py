@@ -14,7 +14,9 @@ from pathlib import Path
 
 import pytest
 
-PATH = Path(__file__).parents[2] / "melder" / "homelab_melder.py"
+ROOT = Path(__file__).parents[2]
+# Loaded as a lone file: it must work without Home Assistant around it.
+PATH = ROOT / "custom_components" / "homelab" / "melder.py"
 spec = importlib.util.spec_from_file_location("homelab_melder", PATH)
 assert spec and spec.loader
 melder = importlib.util.module_from_spec(spec)
@@ -138,7 +140,7 @@ def test_config():
 
 
 def test_shipped_config_is_valid():
-    text = PATH.with_name("config.toml").read_text()
+    text = (ROOT / "melder" / "config.toml").read_text()
     assert melder.parse_config(text).services == ()
     # The examples must work too once the "#" is taken away.
     lines = [line[1:] if line[:2] not in ("# ", "#") else "" for line in

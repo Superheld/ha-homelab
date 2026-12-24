@@ -2,15 +2,10 @@
   "config": {
     "step": {
       "user": {
-        "title": "Rechner hinzufügen",
-        "description": "Auf dem Rechner muss der Homelab Melder laufen.",
-        "data": {
-          "host": "Adresse",
-          "port": "Port",
-          "token": "Token"
-        },
-        "data_description": {
-          "token": "Steht auf dem Rechner, anzeigen mit: sudo cat /etc/homelab-melder/token"
+        "title": "Welcher Rechner?",
+        "menu_options": {
+          "machine": "Ein anderer Rechner mit Melder",
+          "local": "Dieser Rechner (Home Assistant selbst)"
         }
       },
       "reconfigure": {
@@ -33,6 +28,18 @@
         "data_description": {
           "token": "Steht auf dem Rechner, anzeigen mit: sudo cat /etc/homelab-melder/token"
         }
+      },
+      "machine": {
+        "title": "Rechner hinzufügen",
+        "description": "Auf dem Rechner muss der Homelab Melder laufen.",
+        "data": {
+          "host": "Adresse",
+          "port": "Port",
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "Steht auf dem Rechner, anzeigen mit: sudo cat /etc/homelab-melder/token"
+        }
       }
     },
     "error": {
@@ -43,7 +50,9 @@
       "already_configured": "Dieser Rechner ist schon eingerichtet.",
       "other_machine": "Unter dieser Adresse antwortet ein anderer Rechner.",
       "reconfigure_successful": "Verbindung geändert.",
-      "reauth_successful": "Token geändert."
+      "reauth_successful": "Token geändert.",
+      "not_supported": "Die Werte dieses Rechners lassen sich nicht lesen. Das geht nur unter Linux.",
+      "nothing_to_change": "Bei diesem Rechner gibt es nichts einzustellen."
     }
   },
   "entity": {

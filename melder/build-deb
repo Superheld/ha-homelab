@@ -2,11 +2,13 @@
 # Builds dist/homelab-melder_<version>_all.deb. Needs only dpkg-deb.
 set -eu
 cd "$(dirname "$0")"
-version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' homelab_melder.py)
+# The component holds the only copy, because HACS installs just its folder.
+source=../custom_components/homelab/melder.py
+version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' "$source")
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 chmod 755 "$stage"
-install -Dm755 homelab_melder.py "$stage/usr/bin/homelab-melder"
+install -Dm755 "$source" "$stage/usr/bin/homelab-melder"
 # -I: load nothing from the current folder or the user's environment.
 sed -i '1s|.*|#!/usr/bin/python3 -I|' "$stage/usr/bin/homelab-melder"
 install -Dm644 homelab-melder.service "$stage/usr/lib/systemd/system/homelab-melder.service"

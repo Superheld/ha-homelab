@@ -13,7 +13,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import MelderAuthError, MelderError, async_get_status
-from .const import DOMAIN, SCAN_INTERVAL
+from .const import CONF_LOCAL, DOMAIN, SCAN_INTERVAL
+from .local import async_create_sampler
+from .melder import Sampler
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -21,7 +23,7 @@ type HomelabConfigEntry = ConfigEntry[HomelabCoordinator]
 
 
 class HomelabCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Holds the latest answer of one Melder."""
+    """Holds the latest state of one machine."""
 
     config_entry: HomelabConfigEntry
 
@@ -29,8 +31,14 @@ class HomelabCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         super().__init__(
             hass, _LOGGER, config_entry=entry, name=f"{DOMAIN} {entry.title}", update_interval=SCAN_INTERVAL
         )
+        self.is_local: bool = entry.data.get(CONF_LOCAL, False)
+        self._sampler: Sampler | None = None
 
     async def _async_update_data(self) -> dict[str, Any]:
+        if self.is_local:
+            if self._sampler is None:
+                self._sampler = await async_create_sampler(self.hass)
+            return await self.hass.async_add_executor_job(self._sampler.sample)
         data = self.config_entry.data
         try:
             status = await async_get_status(

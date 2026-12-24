@@ -6,13 +6,29 @@ import copy
 from datetime import timedelta
 
 import pytest
-from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
+from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER, ConfigEntryState
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
+from custom_components.homelab.melder import Sampler
+
 DATA = {"host": "192.0.2.10", "port": 9743, "token": "a-token-for-the-tests"}
 URL = "http://192.0.2.10:9743/v1/status"
+
+
+async def start(hass):
+    """Open the flow and choose a machine with a Melder."""
+    menu = await hass.config_entries.flow.async_init("homelab", context={"source": SOURCE_USER})
+    assert menu["type"] == "menu"
+    return await hass.config_entries.flow.async_configure(menu["flow_id"], {"next_step_id": "machine"})
+
+
+async def add_local(hass):
+    menu = await hass.config_entries.flow.async_init("homelab", context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(menu["flow_id"], {"next_step_id": "local"})
+    await hass.async_block_till_done()
+    return result
 
 
 async def poll(hass):
@@ -27,7 +43,7 @@ def answer(aioclient_mock, **kwargs):
 
 async def test_setup(hass, aioclient_mock, status):
     aioclient_mock.get(URL, json=status)
-    flow = await hass.config_entries.flow.async_init("homelab", context={"source": SOURCE_USER})
+    flow = await start(hass)
     result = await hass.config_entries.flow.async_configure(
         flow["flow_id"], {**DATA, "token": f" {DATA['token']}\n"}
     )
@@ -50,13 +66,13 @@ async def test_setup(hass, aioclient_mock, status):
 )
 async def test_setup_errors(hass, aioclient_mock, reply, error):
     aioclient_mock.get(URL, **reply)
-    flow = await hass.config_entries.flow.async_init("homelab", context={"source": SOURCE_USER})
+    flow = await start(hass)
     result = await hass.config_entries.flow.async_configure(flow["flow_id"], DATA)
     assert result["errors"] == {"base": error}
 
 
 async def test_same_machine_twice(hass, entry):
-    flow = await hass.config_entries.flow.async_init("homelab", context={"source": SOURCE_USER})
+    flow = await start(hass)
     result = await hass.config_entries.flow.async_configure(flow["flow_id"], DATA)
     assert result["reason"] == "already_configured"
 
@@ -149,3 +165,31 @@ async def test_new_address(hass, entry, aioclient_mock, status):
     await hass.async_block_till_done()
     assert result["reason"] == "reconfigure_successful"
     assert entry.data["host"] == "192.0.2.20"
+
+
+async def test_this_machine(hass, entry):
+    result = await add_local(hass)
+    assert result["type"] == "create_entry"
+    assert float(hass.states.get("sensor.home_assistant_memory").state) > 0
+    assert 0 <= float(hass.states.get("sensor.home_assistant_cpu").state) <= 100
+    assert hass.states.get("binary_sensor.home_assistant_reachable") is None
+    [disk] = [s for s in hass.states.async_all() if s.entity_id.startswith("sensor.home_assistant_disk")]
+    assert 0 <= float(disk.state) <= 100
+    # Only once: the next flow goes straight to other machines.
+    flow = await hass.config_entries.flow.async_init("homelab", context={"source": SOURCE_USER})
+    assert flow["step_id"] == "machine"
+
+
+async def test_this_machine_has_nothing_to_change(hass):
+    result = await add_local(hass)
+    context = {"source": SOURCE_RECONFIGURE, "entry_id": result["result"].entry_id}
+    flow = await hass.config_entries.flow.async_init("homelab", context=context)
+    assert flow["reason"] == "nothing_to_change"
+
+
+async def test_this_machine_without_proc(hass, monkeypatch, tmp_path):
+    def sampler(config, uid):
+        return Sampler(config, tmp_path, uid)
+
+    monkeypatch.setattr("custom_components.homelab.local.Sampler", sampler)
+    assert (await add_local(hass))["reason"] == "not_supported"

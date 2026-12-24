@@ -4,6 +4,9 @@
 One file, standard library only (Python 3.11+). A background thread takes the
 measurements; requests only ever get the latest result, so asking often costs
 the machine nothing.
+
+The file has two lives: the Debian package installs it as a program of its own,
+and the Home Assistant component imports it to measure the machine it runs on.
 """
 
 from __future__ import annotations
@@ -32,7 +35,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 LOG = logging.getLogger("homelab-melder")
 STATUS_PATH = "/v1/status"
@@ -300,10 +303,10 @@ def _attempt(what: str, measure: Callable[[], Any], fallback: Any = None) -> Any
 class Sampler:
     """Measures every `interval` seconds and keeps the latest result."""
 
-    def __init__(self, config: Config, root: Path = Path("/")) -> None:
+    def __init__(self, config: Config, root: Path = Path("/"), uid: str | None = None) -> None:
         self.config = config
         self.root = root
-        self.uid = machine_uid(root)
+        self.uid = uid or machine_uid(root)
         self._cpu = _attempt("cpu", lambda: cpu_times(root))
         self._boot: int | None = None
         self._latest: tuple[float, dict[str, Any]] | None = None

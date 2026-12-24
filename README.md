@@ -5,7 +5,7 @@
 Machines and services in your home network as devices in Home Assistant. Two
 parts:
 
-- **Melder** (`melder/`, German for "reporter"): a small service on each Linux
+- **Melder** (German for "reporter"): a small service on each Linux
   machine. It reads CPU, memory, temperature, disk space, last start and NVIDIA
   GPUs, checks the services you choose, and answers with JSON. Read-only, no
   root, no Docker.
@@ -74,6 +74,9 @@ Without HACS: copy the folder `custom_components/homelab` to
 Then **Settings → Devices & services → Add integration → Homelab**: enter
 address, port 9743 and token, once per machine.
 
+To add the machine Home Assistant itself runs on, choose *This machine*. It
+needs no Melder.
+
 ## 3. Dashboard
 
 **Settings → Dashboards → Add dashboard → New dashboard from scratch**, open
@@ -126,8 +129,8 @@ pip install -r requirements_test.txt
 ruff check . && mypy && pytest -q && node --test
 ```
 
-Change the version in two places, `manifest.json` and
-`melder/homelab_melder.py`. Once that is on `main` and all
+Change the version in two places, `manifest.json` and `melder.py` in
+`custom_components/homelab/`. Once that is on `main` and all
 checks pass, the CI publishes the release with the package by itself.
 
 ## License

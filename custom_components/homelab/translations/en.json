@@ -2,15 +2,10 @@
   "config": {
     "step": {
       "user": {
-        "title": "Add a machine",
-        "description": "The Homelab Melder must be running on the machine.",
-        "data": {
-          "host": "Address",
-          "port": "Port",
-          "token": "Token"
-        },
-        "data_description": {
-          "token": "Shown on the machine with: sudo cat /etc/homelab-melder/token"
+        "title": "Which machine?",
+        "menu_options": {
+          "machine": "Another machine with a Melder",
+          "local": "This machine (Home Assistant itself)"
         }
       },
       "reconfigure": {
@@ -33,6 +28,18 @@
         "data_description": {
           "token": "Shown on the machine with: sudo cat /etc/homelab-melder/token"
         }
+      },
+      "machine": {
+        "title": "Add a machine",
+        "description": "The Homelab Melder must be running on the machine.",
+        "data": {
+          "host": "Address",
+          "port": "Port",
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "Shown on the machine with: sudo cat /etc/homelab-melder/token"
+        }
       }
     },
     "error": {
@@ -43,7 +50,9 @@
       "already_configured": "This machine is already set up.",
       "other_machine": "Another machine answers at this address.",
       "reconfigure_successful": "Connection changed.",
-      "reauth_successful": "Token changed."
+      "reauth_successful": "Token changed.",
+      "not_supported": "The values of this machine cannot be read. That works only on Linux.",
+      "nothing_to_change": "There is nothing to change for this machine."
     }
   },
   "entity": {
