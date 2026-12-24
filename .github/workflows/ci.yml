@@ -58,3 +58,24 @@ jobs:
         with:
           name: homelab-melder
           path: dist/*.deb
+
+  # A new version number on main becomes a release, once everything is green.
+  release:
+    needs: [tests, hassfest, package]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          version=$(jq -r .version custom_components/homelab/manifest.json)
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version"; then
+            echo "v$version is already released"
+            exit 0
+          fi
+          melder/build-deb
+          gh release create "v$version" "dist/homelab-melder_${version}_all.deb" \
+            --target "$GITHUB_SHA" --title "v$version" --generate-notes

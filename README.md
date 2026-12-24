@@ -116,8 +116,8 @@ ruff check . && mypy && pytest -q && node --test
 ```
 
 Change the version in two places, `manifest.json` and
-`melder/homelab_melder.py`. Then publish a release with the tag
-`v<version>` on GitHub; the CI adds the package.
+`melder/homelab_melder.py`. Once that is on `main` and all
+checks pass, the CI publishes the release with the package by itself.
 
 ## License
 

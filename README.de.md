@@ -108,8 +108,8 @@ ruff check . && mypy && pytest -q && node --test
 ```
 
 Version an zwei Stellen gleich ändern: `manifest.json` und
-`melder/homelab_melder.py`. Dann auf GitHub ein Release mit dem Tag
-`v<Version>` veröffentlichen, die CI hängt das Paket an.
+`melder/homelab_melder.py`. Liegt das auf `main` und sind alle Prüfungen
+grün, veröffentlicht die CI das Release mit dem Paket von selbst.
 
 ## Lizenz
 
