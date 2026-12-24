@@ -1,0 +1,41 @@
+[Unit]
+Description=Homelab Melder: reports the state of this machine to Home Assistant
+Documentation=https://github.com/Superheld/ha-homelab
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/homelab-melder
+LoadCredential=config.toml:/etc/homelab-melder/config.toml
+LoadCredential=token:/etc/homelab-melder/token
+Restart=always
+RestartSec=10
+
+# A user of its own that exists only while the service runs, with no rights.
+DynamicUser=yes
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+# nvidia-smi needs the GPU's devices; these rules leave out everything else.
+DevicePolicy=closed
+DeviceAllow=char-nvidia* rw
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,88 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rechner hinzufügen",
+        "description": "Auf dem Rechner muss der Homelab Melder laufen.",
+        "data": {
+          "host": "Adresse",
+          "port": "Port",
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "Steht auf dem Rechner, anzeigen mit: sudo cat /etc/homelab-melder/token"
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "data": {
+          "host": "Adresse",
+          "port": "Port",
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "Steht auf dem Rechner, anzeigen mit: sudo cat /etc/homelab-melder/token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neues Token",
+        "description": "{name} nimmt das Token nicht mehr an.",
+        "data": {
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "Steht auf dem Rechner, anzeigen mit: sudo cat /etc/homelab-melder/token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unter dieser Adresse antwortet kein Homelab Melder.",
+      "invalid_auth": "Der Rechner lehnt das Token ab."
+    },
+    "abort": {
+      "already_configured": "Dieser Rechner ist schon eingerichtet.",
+      "other_machine": "Unter dieser Adresse antwortet ein anderer Rechner.",
+      "reconfigure_successful": "Verbindung geändert.",
+      "reauth_successful": "Token geändert."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "reachable": {
+        "name": "Erreichbar"
+      },
+      "service": {
+        "name": "Läuft"
+      }
+    },
+    "sensor": {
+      "cpu": {
+        "name": "CPU"
+      },
+      "memory": {
+        "name": "RAM"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "boot_time": {
+        "name": "Letzter Start"
+      },
+      "disk": {
+        "name": "Speicher {path}"
+      },
+      "gpu": {
+        "name": "GPU{index}"
+      },
+      "gpu_temperature": {
+        "name": "GPU{index} Temperatur"
+      },
+      "gpu_power": {
+        "name": "GPU{index} Leistung"
+      },
+      "latency": {
+        "name": "Antwortzeit"
+      }
+    }
+  }
+}

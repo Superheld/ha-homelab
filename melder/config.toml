@@ -1,0 +1,33 @@
+# Homelab Melder. After a change:
+#   sudo homelab-melder --once                 # try it, prints the result
+#   sudo systemctl restart homelab-melder
+
+# Name shown in Home Assistant; the host name if left out.
+#name = "my-pi"
+
+# Where to listen. The answer is protected by the token in
+# /etc/homelab-melder/token but not encrypted: keep it in the home network.
+listen = "0.0.0.0"
+port = 9743
+
+# Seconds between two measurements (5 or more).
+interval = 15
+
+# Mount points to watch.
+disks = ["/"]
+
+# Services to check, one block each: url (HTTP) or tcp (does the port open?).
+# The id stays the same for good, Home Assistant knows the service by it.
+#
+#[[services]]
+#id = "my_app"
+#name = "My app"
+#url = "https://127.0.0.1/health"
+#verify_tls = false          # for a certificate of your own
+#expect_status = [200]       # otherwise anything from 200 to 399 is fine
+#timeout = 5
+#
+#[[services]]
+#id = "database"
+#name = "Database"
+#tcp = "127.0.0.1:5432"

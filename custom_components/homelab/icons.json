@@ -1,0 +1,24 @@
+{
+  "entity": {
+    "sensor": {
+      "cpu": {
+        "default": "mdi:cpu-64-bit"
+      },
+      "memory": {
+        "default": "mdi:memory"
+      },
+      "disk": {
+        "default": "mdi:harddisk"
+      },
+      "gpu": {
+        "default": "mdi:expansion-card"
+      },
+      "latency": {
+        "default": "mdi:timer-outline"
+      },
+      "boot_time": {
+        "default": "mdi:restart"
+      }
+    }
+  }
+}

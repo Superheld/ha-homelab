@@ -1,1 +1,105 @@
 # ha-homelab
+
+Rechner und Dienste im Heimnetz als Geräte in Home Assistant. Zwei Teile:
+
+- **Melder** (`melder/`): ein kleiner Dienst auf jedem Linux-Rechner. Er liest
+  CPU, RAM, Temperatur, Speicherplatz, letzten Start und NVIDIA-GPUs, prüft
+  ausgewählte Dienste und gibt alles als JSON aus. Er liest nur, läuft ohne
+  root und braucht kein Docker.
+- **Komponente** (`custom_components/homelab/`): fragt die Melder alle
+  30 Sekunden ab. Jeder Rechner wird ein Gerät, jeder Dienst ein Gerät
+  darunter. Ein Dashboard baut sich daraus von selbst.
+
+## 1. Melder installieren
+
+Für Debian 12+, Raspberry Pi OS und Ubuntu 24.04+, jede Architektur. Das Paket
+hängt am Release, oder selbst bauen mit `melder/build-deb`.
+
+```bash
+sudo apt install ./homelab-melder_0.1.0_all.deb
+```
+
+Dienste eintragen, Beispiele stehen in der Datei:
+
+```bash
+sudo nano /etc/homelab-melder/config.toml
+```
+
+Einmal messen und das Ergebnis ansehen, dann übernehmen:
+
+```bash
+sudo homelab-melder --once
+```
+
+```bash
+sudo systemctl restart homelab-melder
+```
+
+Das Token für Home Assistant entsteht bei der Installation:
+
+```bash
+sudo cat /etc/homelab-melder/token
+```
+
+Läuft eine Firewall, muss Port 9743 für Home Assistant offen sein. Entfernen
+mit `sudo apt purge homelab-melder`.
+
+## 2. Komponente installieren
+
+Den Ordner `custom_components/homelab` nach `/config/custom_components/` in
+Home Assistant kopieren und neu starten. Mit HACS geht es als eigenes
+Repository (Typ *Integration*), aber nur, wenn dieses Repo öffentlich ist.
+
+Dann **Einstellungen → Geräte & Dienste → Integration hinzufügen → Homelab**:
+Adresse, Port 9743 und Token eingeben, je Rechner einmal.
+
+## 3. Dashboard
+
+**Einstellungen → Dashboards → Dashboard hinzufügen → Neues Dashboard von
+Grund auf**, es öffnen, Stift → ⋮ → **Raw-Konfigurationseditor**, Inhalt
+ersetzen:
+
+```yaml
+strategy:
+  type: custom:homelab
+```
+
+Neue Rechner und Dienste erscheinen nach dem Neuladen der Seite.
+
+## Warnung aufs Handy
+
+`notify.mobile_app_handy` und die Entität durch die eigenen ersetzen:
+
+```yaml
+alias: Dienst ausgefallen
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.mein_dienst_lauft
+    to: "off"
+    for: "00:02:00"
+actions:
+  - action: notify.mobile_app_handy
+    data:
+      message: "{{ trigger.to_state.name }}: {{ trigger.to_state.attributes.error }}"
+```
+
+Ist der ganze Rechner weg, sind seine Dienste „nicht verfügbar“ und nur
+*Erreichbar* geht auf „aus“. Dafür eine zweite Warnung anlegen.
+
+## Sicherheit
+
+Ohne Token antwortet der Melder nicht. Die Verbindung ist aber **nicht
+verschlüsselt**: nur im Heimnetz oder über ein VPN wie Tailscale nutzen.
+
+## Entwickeln
+
+```bash
+pip install -r requirements_test.txt
+```
+
+```bash
+ruff check . && mypy && pytest -q && node --test
+```
+
+Version an zwei Stellen gleich ändern: `manifest.json` und
+`melder/homelab_melder.py`. Ein Tag `v<Version>` baut das Release.

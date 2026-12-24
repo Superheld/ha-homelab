@@ -1,0 +1,13 @@
+{
+  "domain": "homelab",
+  "name": "Homelab",
+  "after_dependencies": ["frontend", "http"],
+  "codeowners": ["@Superheld"],
+  "config_flow": true,
+  "documentation": "https://github.com/Superheld/ha-homelab",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Superheld/ha-homelab/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

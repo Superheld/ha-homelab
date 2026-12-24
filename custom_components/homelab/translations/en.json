@@ -1,0 +1,88 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a machine",
+        "description": "The Homelab Melder must be running on the machine.",
+        "data": {
+          "host": "Address",
+          "port": "Port",
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "Shown on the machine with: sudo cat /etc/homelab-melder/token"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the connection",
+        "data": {
+          "host": "Address",
+          "port": "Port",
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "Shown on the machine with: sudo cat /etc/homelab-melder/token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New token",
+        "description": "{name} no longer accepts the token.",
+        "data": {
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "Shown on the machine with: sudo cat /etc/homelab-melder/token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No Homelab Melder answers at this address.",
+      "invalid_auth": "The machine refuses the token."
+    },
+    "abort": {
+      "already_configured": "This machine is already set up.",
+      "other_machine": "Another machine answers at this address.",
+      "reconfigure_successful": "Connection changed.",
+      "reauth_successful": "Token changed."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "reachable": {
+        "name": "Reachable"
+      },
+      "service": {
+        "name": "Running"
+      }
+    },
+    "sensor": {
+      "cpu": {
+        "name": "CPU"
+      },
+      "memory": {
+        "name": "Memory"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "boot_time": {
+        "name": "Last start"
+      },
+      "disk": {
+        "name": "Disk {path}"
+      },
+      "gpu": {
+        "name": "GPU{index}"
+      },
+      "gpu_temperature": {
+        "name": "GPU{index} temperature"
+      },
+      "gpu_power": {
+        "name": "GPU{index} power"
+      },
+      "latency": {
+        "name": "Response time"
+      }
+    }
+  }
+}

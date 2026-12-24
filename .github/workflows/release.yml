@@ -1,0 +1,20 @@
+name: Release
+
+# A tag like v0.1.0 becomes a release with the Melder's package.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: melder/build-deb
+      - run: test -f "dist/homelab-melder_${GITHUB_REF_NAME#v}_all.deb"
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.deb --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
