@@ -87,6 +87,10 @@ strategy:
 
 Neue Rechner und Dienste erscheinen nach dem Neuladen der Seite.
 
+Steht dort `Timeout waiting for strategy element`, hat der Browser noch die Seite
+von vor der Installation: ohne Zwischenspeicher neu laden (Strg+Umschalt+R, am
+Mac Cmd+Umschalt+R). Die App ganz schließen und wieder öffnen.
+
 ## Warnung aufs Handy
 
 `notify.mobile_app_handy` und die Entität durch die eigenen ersetzen:

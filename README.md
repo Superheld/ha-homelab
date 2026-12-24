@@ -89,6 +89,10 @@ strategy:
 
 New machines and services show up after you reload the page.
 
+If it says `Timeout waiting for strategy element`, the browser still has the page
+from before the installation: reload it without the cache (Ctrl+Shift+R, on a
+Mac Cmd+Shift+R). In the app, close it completely and open it again.
+
 ## Alerts on your phone
 
 Replace `notify.mobile_app_phone` and the entity with your own:

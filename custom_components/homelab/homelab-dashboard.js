@@ -63,6 +63,11 @@ const gauge = (entity, yellow, red, extra) => ({
   severity: { green: 0, yellow, red }, grid_options: { columns: 6 },
 });
 
+const graph = (title, entities, hours = 24) =>
+  entities.length
+    ? [{ type: "history-graph", ...(title && { title }), hours_to_show: hours, entities, grid_options: { columns: "full" } }]
+    : [];
+
 function overviewSection(hass, machine) {
   return {
     type: "grid",
@@ -74,16 +79,13 @@ function overviewSection(hass, machine) {
       },
       ...all(machine, "cpu", "memory", "temperature", "disk", "gpu").map((entity) => tile(entity, shortName(hass, machine, entity))),
       ...machine.services.map(serviceTile),
+      ...graph("", all(machine, "cpu", "memory", "gpu").map((entity) => ({ entity, ...shortName(hass, machine, entity) })), 3),
     ],
   };
 }
 
 function machineView(hass, machine, t) {
   const short = (entity) => shortName(hass, machine, entity);
-  const graph = (title, entities) =>
-    entities.length
-      ? [{ type: "history-graph", title, hours_to_show: 24, entities, grid_options: { columns: "full" } }]
-      : [];
   const sections = [
     {
       type: "grid",

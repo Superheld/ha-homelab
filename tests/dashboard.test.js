@@ -36,6 +36,9 @@ test("one overview and one page per machine", () => {
   const shown = views[0].sections[0].cards.map((c) => c.entity).filter(Boolean);
   assert.deepEqual(shown, ["sensor.cpu", "sensor.disk", "binary_sensor.agent"]);
   assert.equal(views[0].sections[0].cards[1].name, "CPU");
+  const graph = views[0].sections[0].cards.at(-1);
+  assert.equal(graph.type, "history-graph");
+  assert.deepEqual(graph.entities, [{ entity: "sensor.cpu", name: "CPU" }]);
   assert.ok(JSON.stringify(views[1]).includes("sensor.agent_ms"));
   assert.ok(!JSON.stringify(views).includes("light.lamp"));
 });
