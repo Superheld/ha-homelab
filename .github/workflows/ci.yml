@@ -13,11 +13,11 @@ jobs:
   tests:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - run: pip install -r requirements_test.txt
@@ -29,7 +29,7 @@ jobs:
   hassfest:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: home-assistant/actions/hassfest@master
 
   hacs:
@@ -44,7 +44,7 @@ jobs:
   package:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: melder/build-deb
       # The runner has systemd and Python 3.12, like the machines it is for.
       - run: sudo apt-get install -y ./dist/homelab-melder_*_all.deb
@@ -54,7 +54,7 @@ jobs:
           token=$(sudo cat /etc/homelab-melder/token)
           curl -sSf -H "Authorization: Bearer $token" http://127.0.0.1:9743/v1/status
       - run: sudo apt-get purge -y homelab-melder && test ! -e /etc/homelab-melder
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: homelab-melder
           path: dist/*.deb
@@ -69,7 +69,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: |
           version=$(jq -r .version custom_components/homelab/manifest.json)
           if git ls-remote --exit-code --tags origin "refs/tags/v$version"; then
@@ -106,7 +106,7 @@ jobs:
             echo "::notice::No secret APT_SIGNING_KEY, so the apt source is not published."
           fi
       - if: steps.key.outputs.present
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
       - if: steps.key.outputs.present
         env:
           APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
@@ -119,9 +119,9 @@ jobs:
           command -v apt-ftparchive || { sudo apt-get update -q; sudo apt-get install -yq apt-utils; }
           melder/build-apt site "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}"
       - if: steps.key.outputs.present
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
       - if: steps.key.outputs.present
         id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
