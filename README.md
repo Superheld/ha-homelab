@@ -1,31 +1,36 @@
-# ha-homelab
+# Homelab for Home Assistant
 
-Rechner und Dienste im Heimnetz als Geräte in Home Assistant. Zwei Teile:
+[Deutsch](README.de.md)
 
-- **Melder** (`melder/`): ein kleiner Dienst auf jedem Linux-Rechner. Er liest
-  CPU, RAM, Temperatur, Speicherplatz, letzten Start und NVIDIA-GPUs, prüft
-  ausgewählte Dienste und gibt alles als JSON aus. Er liest nur, läuft ohne
-  root und braucht kein Docker.
-- **Komponente** (`custom_components/homelab/`): fragt die Melder alle
-  30 Sekunden ab. Jeder Rechner wird ein Gerät, jeder Dienst ein Gerät
-  darunter. Ein Dashboard baut sich daraus von selbst.
+Machines and services in your home network as devices in Home Assistant. Two
+parts:
 
-## 1. Melder installieren
+- **Melder** (`melder/`, German for "reporter"): a small service on each Linux
+  machine. It reads CPU, memory, temperature, disk space, last start and NVIDIA
+  GPUs, checks the services you choose, and answers with JSON. Read-only, no
+  root, no Docker.
+- **Integration** (`custom_components/homelab/`): asks each Melder every
+  30 seconds. Every machine becomes a device, every service a device below it.
+  A dashboard builds itself from them.
 
-Für Debian 12+, Raspberry Pi OS und Ubuntu 24.04+, jede Architektur. Das Paket
-hängt am Release, oder selbst bauen mit `melder/build-deb`.
+## 1. Install the Melder
+
+For Debian 12+, Raspberry Pi OS (Bookworm or later) and Ubuntu 24.04+, any
+architecture. Take the package from the
+[latest release](https://github.com/Superheld/ha-homelab/releases), or build it
+with `melder/build-deb`.
 
 ```bash
 sudo apt install ./homelab-melder_0.1.0_all.deb
 ```
 
-Dienste eintragen, Beispiele stehen in der Datei:
+Add your services; the file has examples:
 
 ```bash
 sudo nano /etc/homelab-melder/config.toml
 ```
 
-Einmal messen und das Ergebnis ansehen, dann übernehmen:
+Measure once and look at the result, then apply it:
 
 ```bash
 sudo homelab-melder --once
@@ -35,63 +40,72 @@ sudo homelab-melder --once
 sudo systemctl restart homelab-melder
 ```
 
-Das Token für Home Assistant entsteht bei der Installation:
+The installation created a token for Home Assistant:
 
 ```bash
 sudo cat /etc/homelab-melder/token
 ```
 
-Läuft eine Firewall, muss Port 9743 für Home Assistant offen sein. Entfernen
-mit `sudo apt purge homelab-melder`.
+If a firewall is running, open port 9743 for Home Assistant. Remove everything
+with `sudo apt purge homelab-melder`.
 
-## 2. Komponente installieren
+## 2. Install the integration
 
-Den Ordner `custom_components/homelab` nach `/config/custom_components/` in
-Home Assistant kopieren und neu starten. Mit HACS geht es als eigenes
-Repository (Typ *Integration*), aber nur, wenn dieses Repo öffentlich ist.
+In [HACS](https://hacs.xyz): **⋮ → Custom repositories**, add
+`https://github.com/Superheld/ha-homelab` as type *Integration*, download
+**Homelab** and restart Home Assistant.
 
-Dann **Einstellungen → Geräte & Dienste → Integration hinzufügen → Homelab**:
-Adresse, Port 9743 und Token eingeben, je Rechner einmal.
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Superheld&repository=ha-homelab&category=integration)
+
+Without HACS: copy the folder `custom_components/homelab` to
+`/config/custom_components/` and restart.
+
+Then **Settings → Devices & services → Add integration → Homelab**: enter
+address, port 9743 and token, once per machine.
 
 ## 3. Dashboard
 
-**Einstellungen → Dashboards → Dashboard hinzufügen → Neues Dashboard von
-Grund auf**, es öffnen, Stift → ⋮ → **Raw-Konfigurationseditor**, Inhalt
-ersetzen:
+**Settings → Dashboards → Add dashboard → New dashboard from scratch**, open
+it, pencil → ⋮ → **Raw configuration editor**, replace the content:
 
 ```yaml
 strategy:
   type: custom:homelab
 ```
 
-Neue Rechner und Dienste erscheinen nach dem Neuladen der Seite.
+New machines and services show up after you reload the page.
 
-## Warnung aufs Handy
+## Alerts on your phone
 
-`notify.mobile_app_handy` und die Entität durch die eigenen ersetzen:
+Replace `notify.mobile_app_phone` and the entity with your own:
 
 ```yaml
-alias: Dienst ausgefallen
+alias: Service down
 triggers:
   - trigger: state
-    entity_id: binary_sensor.mein_dienst_lauft
+    entity_id: binary_sensor.my_service_running
     to: "off"
     for: "00:02:00"
 actions:
-  - action: notify.mobile_app_handy
+  - action: notify.mobile_app_phone
     data:
       message: "{{ trigger.to_state.name }}: {{ trigger.to_state.attributes.error }}"
 ```
 
-Ist der ganze Rechner weg, sind seine Dienste „nicht verfügbar“ und nur
-*Erreichbar* geht auf „aus“. Dafür eine zweite Warnung anlegen.
+When a whole machine is gone, its services are "unavailable" and only
+*Reachable* turns "off". Add a second alert for that.
 
-## Sicherheit
+## Security
 
-Ohne Token antwortet der Melder nicht. Die Verbindung ist aber **nicht
-verschlüsselt**: nur im Heimnetz oder über ein VPN wie Tailscale nutzen.
+The Melder answers only with the token, but the connection is **not
+encrypted**: use it in your home network or over a VPN such as Tailscale.
 
-## Entwickeln
+## Removing
+
+**Settings → Devices & services → Homelab → ⋮ → Delete** for each machine, then
+remove the repository in HACS and the dashboard under *Settings → Dashboards*.
+
+## Development
 
 ```bash
 pip install -r requirements_test.txt
@@ -101,5 +115,9 @@ pip install -r requirements_test.txt
 ruff check . && mypy && pytest -q && node --test
 ```
 
-Version an zwei Stellen gleich ändern: `manifest.json` und
-`melder/homelab_melder.py`. Ein Tag `v<Version>` baut das Release.
+Change the version in two places, `manifest.json` and
+`melder/homelab_melder.py`. A tag `v<version>` builds the release.
+
+## License
+
+[MIT](LICENSE)
